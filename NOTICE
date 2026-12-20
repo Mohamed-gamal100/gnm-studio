@@ -1,0 +1,24 @@
+GNM Studio
+==========
+
+This project is an application built on Google's GNM (Generative aNthropometric
+Model), which is licensed under the Apache License, Version 2.0:
+
+  * GNM code:      https://github.com/google/GNM
+  * GNM Head v4 model weights (downloaded at runtime, ~54 MB):
+                   https://huggingface.co/google/gnm-v4
+  * GNM Prediction weights (optional photo mode, ~3.5 GB):
+                   https://huggingface.co/google/glr-v4
+                   https://huggingface.co/google/gmr-v4
+
+The model weights are not redistributed in this repository; they are fetched
+from Google's official mirrors. Both the code and the weights are Apache-2.0,
+which permits commercial and non-commercial use.
+
+three.js (frontend/vendor/three.module.js) and its OrbitControls example are
+MIT licensed, Copyright three.js authors.
+
+GNM's own note on representation: the model was trained on datasets using
+binary gender categories and four broad demographic groups. Those categories do
+not represent the full spectrum of gender identities or the diversity of the
+global population; see the GNM technical report.

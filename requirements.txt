@@ -1,0 +1,19 @@
+# Python 3.12+ (GNM itself requires it).
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+numpy>=1.26,<2.3
+scipy>=1.11
+trimesh>=4.0
+etils[epath]>=1.7
+immutabledict>=4.0
+jaxtyping>=0.2.28
+opt-einsum>=3.3
+typeguard==2.13.3
+typing_extensions>=4.9
+tqdm>=4.66
+absl-py>=2.0
+imageio>=2.34
+opencv-python-headless>=4.9
+rtree>=1.1
+importlib_resources>=6.0

@@ -1,0 +1,6 @@
+# Optional: photo -> 3D. Adds ~1.5 GB of wheels and pulls ~3.5 GB of weights
+# on first use. Without it the app runs fully in parameter mode and the photo
+# panel says so instead of pretending.
+ai-edge-litert>=2.5
+jax>=0.4
+jaxlib>=0.4

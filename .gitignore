@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+models/
+*.obj
+*.glb
+.DS_Store

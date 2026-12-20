@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GNM Studio · 3D head from Google GNM</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%236ee7b7%27/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="shell">
+  <header id="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>GNM Studio</h1>
+        <p>Google GNM Head v4 · identity, expression, pose</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="model-badge" class="badge">loading model…</span>
+    </div>
+  </header>
+
+  <main id="layout">
+    <aside id="panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="photo">Photo</button>
+        <button class="tab" data-tab="face">Face</button>
+        <button class="tab" data-tab="expression">Expression</button>
+        <button class="tab" data-tab="pose">Pose</button>
+        <button class="tab" data-tab="export">Export</button>
+      </nav>
+
+      <section class="pane active" id="pane-photo">
+        <h2>Build a head from a photo</h2>
+        <p class="hint">
+          Runs Google's GNM Prediction stack (landmark model + mesh regressor)
+          on this machine, then loads the fitted head into the viewer.
+        </p>
+        <div id="photo-status" class="status status-pending">Checking what is installed…</div>
+        <label class="file-drop" id="file-drop">
+          <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp" hidden />
+          <span id="file-label">Choose a front-facing photo</span>
+        </label>
+        <img id="photo-preview" alt="" hidden />
+        <button id="fit-button" class="primary" disabled>Build 3D head from photo</button>
+        <p class="hint" id="fit-note"></p>
+        <details class="note">
+          <summary>Why is this optional?</summary>
+          <p>
+            <code>gnm/shape</code> — the model this app renders — is purely
+            parametric: it turns numbers into a head and never looks at an image.
+            The photo route is a second Google package, <code>gnm/prediction</code>,
+            which needs about 3.5&nbsp;GB of neural-network weights and several GB
+            of RAM. When it is installed the button above runs it for real; when it
+            is not, the app says so instead of faking a result.
+          </p>
+        </details>
+      </section>
+
+      <section class="pane" id="pane-face">
+        <h2>Identity</h2>
+        <p class="hint">Sampled from the model's identity decoder: 253 shape numbers.</p>
+        <div class="row">
+          <label for="gender">Gender class</label>
+          <select id="gender">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="ethnicity">Ethnicity class</label>
+          <select id="ethnicity">
+            <option value="Middle Eastern">Middle Eastern</option>
+            <option value="Asian">Asian</option>
+            <option value="White">White</option>
+            <option value="Black">Black</option>
+          </select>
+        </div>
+        <button id="new-face" class="primary">New face</button>
+        <div class="slider-row">
+          <label for="identity-scale">Identity strength <output id="identity-scale-value">1.00</output></label>
+          <input type="range" id="identity-scale" min="0" max="1.6" step="0.01" value="1" />
+        </div>
+        <button id="reset-identity" class="ghost">Back to average face</button>
+        <p class="hint" id="identity-note"></p>
+      </section>
+
+      <section class="pane" id="pane-expression">
+        <h2>Expression</h2>
+        <p class="hint">
+          Tap one preset, or tap several to blend them. Values come from GNM's
+          expression sampler (383 numbers).
+        </p>
+        <div id="expression-grid" class="grid"></div>
+        <div class="slider-row">
+          <label for="expression-scale">Intensity <output id="expression-scale-value">1.00</output></label>
+          <input type="range" id="expression-scale" min="0" max="2" step="0.01" value="1" />
+        </div>
+        <div class="row-inline">
+          <button id="neutral" class="ghost">Neutral</button>
+          <button id="surprise-me" class="ghost">Surprise me</button>
+        </div>
+        <p class="hint" id="expression-note">Nothing selected.</p>
+      </section>
+
+      <section class="pane" id="pane-pose">
+        <h2>Pose</h2>
+        <p class="hint">Four joints, axis-angle under the hood.</p>
+        <div id="pose-controls"></div>
+        <button id="reset-pose" class="ghost">Reset pose</button>
+      </section>
+
+      <section class="pane" id="pane-export">
+        <h2>Save &amp; export</h2>
+        <div class="row">
+          <label for="skin-tone">Skin tone</label>
+          <input type="color" id="skin-tone" value="#d8b08c" />
+        </div>
+        <div class="row">
+          <label for="wireframe">Wireframe</label>
+          <input type="checkbox" id="wireframe" />
+        </div>
+        <button id="save-png" class="primary">Save PNG snapshot</button>
+        <button id="save-glb" class="secondary">Download GLB (mesh + colours)</button>
+        <button id="save-obj" class="secondary">Download OBJ (mesh + vertex colours)</button>
+        <button id="save-preset" class="ghost">Download preset JSON</button>
+        <p class="hint">
+          GLB opens in Blender, Unity, Unreal, three.js viewers. OBJ opens almost
+          anywhere. The preset JSON holds the exact parameter vectors, so the same
+          head can be rebuilt later without keeping the mesh.
+        </p>
+      </section>
+    </aside>
+
+    <section id="stage">
+      <canvas id="view"></canvas>
+      <div id="hud">
+        <span id="hud-mesh">—</span>
+        <span id="hud-info"></span>
+      </div>
+      <div id="overlay" class="overlay"><span id="overlay-text">Loading GNM Head…</span></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
